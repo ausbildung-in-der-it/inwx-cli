@@ -230,7 +230,7 @@ inwx domain info example.de    # Status, Ablaufdatum, Handles, Nameserver (domai
 
 Registriert eine Domain über `domain.create`. Der Befehl ist bewusst mehrfach abgesichert:
 
-Wenn das Default-Set `ns.inwx.de,ns2.inwx.de` verwendet wird, stellt die CLI **vor**
+Wenn die Domain nur auf INWX-Nameserver zeigt (Default `ns.inwx.de,ns2.inwx.de,ns3.inwx.eu`), stellt die CLI **vor**
 `domain.create` automatisch eine INWX-MASTER-Zone mit SOA- und NS-Basisrecords bereit. Damit
 können Registries wie DENIC die Nameserver bei der Registrierung autoritativ prüfen.
 
@@ -259,7 +259,7 @@ inwx domain buy meine-idee.de --registrant 12345 --yes-live --yes --confirm mein
 | `--registrant <id>`       | –                        | Inhaber-Kontakt-ID (**Pflicht**)               |
 | `--period <dauer>`        | `1Y`                     | Registrierungsdauer, Format `\d+Y`             |
 | `--admin/--tech/--billing`| = `--registrant`         | weitere Kontakt-Handles (Default: Registrant)  |
-| `--ns <liste>`            | `ns.inwx.de,ns2.inwx.de` | Nameserver (kommasepariert)                    |
+| `--ns <liste>`            | `ns.inwx.de,ns2.inwx.de,ns3.inwx.eu` | Nameserver (kommasepariert)        |
 | `--renewal-mode <modus>`  | –                        | `AUTORENEW`, `AUTOEXPIRE`, `AUTODELETE`        |
 | `--dry-run`               | –                        | nur validieren (`testing=true`)                |
 | `-y, --yes`               | –                        | Ja/Nein-Rückfrage überspringen                 |
