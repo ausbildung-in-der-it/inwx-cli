@@ -43,6 +43,7 @@ import {
   normalizePhone,
   secureOnlyAckKey,
 } from './validate.js';
+import { DEFAULT_INWX_NAMESERVERS, parseNameservers, usesOnlyInwxNameservers } from './nameservers.js';
 import { isInteractive, requireTty, confirmMatches, planBuyConfirmation, type BuyConfirmPlan } from './interactive.js';
 import type {
   ContactType,
@@ -53,7 +54,6 @@ import type {
 } from './types.js';
 
 const program = new Command();
-const DEFAULT_INWX_NAMESERVERS = ['ns.inwx.de', 'ns2.inwx.de'];
 
 function envFromOpts(): Env {
   return program.opts().ote ? 'ote' : 'prod';
@@ -481,6 +481,7 @@ async function cmdDnsLs(domain: string): Promise<void> {
 
 /* ────────────────────────── dns zone add ────────────────────────── */
 interface DnsZoneAddOpts {
+  ns?: string;
   soaEmail?: string;
   dryRun?: boolean;
 }
@@ -492,11 +493,13 @@ async function cmdDnsZoneAdd(domain: string, opts: DnsZoneAddOpts): Promise<void
   } catch (e) {
     return die((e as Error).message);
   }
+  const ns = parseNameservers(opts.ns);
+  if (ns.length < 2) return die('Mindestens zwei Nameserver sind erforderlich.');
   await withClient(env, async (client) => {
     const res = await client.createNameserverZone({
       domain: fqdn,
       type: 'MASTER',
-      ns: DEFAULT_INWX_NAMESERVERS,
+      ns,
       ignoreExisting: true,
       soaEmail: opts.soaEmail,
       testing: Boolean(opts.dryRun),
@@ -789,10 +792,7 @@ async function cmdDomainNs(name: string, opts: DomainNsOpts): Promise<void> {
   } catch (e) {
     return die((e as Error).message);
   }
-  const ns = (opts.ns ?? DEFAULT_INWX_NAMESERVERS.join(','))
-    .split(',')
-    .map((server) => server.trim().toLowerCase())
-    .filter(Boolean);
+  const ns = parseNameservers(opts.ns);
   if (ns.length < 2) return die('Mindestens zwei Nameserver sind erforderlich.');
   if (!opts.dryRun && !opts.yes) ensureTty('--yes angeben, um die Nameserver ohne Rückfrage zu setzen');
 
@@ -862,9 +862,10 @@ async function cmdDomainBuy(name: string, opts: BuyOpts): Promise<void> {
   } catch (e) {
     return die((e as Error).message);
   }
-  const ns = (opts.ns ?? DEFAULT_INWX_NAMESERVERS.join(',')).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-  const usesDefaultInwxNameservers =
-    ns.length === DEFAULT_INWX_NAMESERVERS.length && DEFAULT_INWX_NAMESERVERS.every((server) => ns.includes(server));
+  const ns = parseNameservers(opts.ns);
+  // Sobald nur INWX-Nameserver eingetragen werden, muss die Zone bei INWX existieren.
+  // Früher galt das nur für exakt ns/ns2; mit ns3.inwx.eu blieb die Zone aus und DENIC lehnte ab.
+  const needsInwxZone = usesOnlyInwxNameservers(ns);
 
   // TLD-Zusatzdaten aus --ext plus Auto-Bestätigung für Secure-only-TLDs (.app/.dev/.page).
   const extData: Record<string, string | number> = {};
@@ -956,8 +957,8 @@ async function cmdDomainBuy(name: string, opts: BuyOpts): Promise<void> {
     }
 
     // DENIC und andere Registries prüfen die Delegation sofort. Deshalb muss die
-    // INWX-Zone vor domain.create existieren, wenn das CLI-Default verwendet wird.
-    if (usesDefaultInwxNameservers) {
+    // INWX-Zone vor domain.create existieren, wenn die Domain auf INWX-Nameserver zeigt.
+    if (needsInwxZone) {
       const zoneSpinner = spinner();
       zoneSpinner.start(testing ? 'Validiere INWX-DNS-Zone…' : 'Stelle INWX-DNS-Zone bereit…');
       try {
@@ -1218,6 +1219,7 @@ export function buildProgram(): Command {
   dnsZone
     .command('add <domain>')
     .description('INWX-MASTER-Zone inklusive SOA-/NS-Basis anlegen')
+    .option('--ns <liste>', 'Nameserver (kommasepariert)', DEFAULT_INWX_NAMESERVERS.join(','))
     .option('--soa-email <email>', 'E-Mail-Adresse für den SOA-Record')
     .option('--dry-run', 'nur validieren (testing=true), nicht anlegen')
     .action(cmdDnsZoneAdd);

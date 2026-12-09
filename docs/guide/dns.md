@@ -17,8 +17,9 @@ inwx dns zone add example.de
 inwx --ote dns zone add example.de --dry-run
 ```
 
-Der Befehl erzeugt eine INWX-MASTER-Zone mit `ns.inwx.de`, `ns2.inwx.de` sowie dem
-SOA-Basisrecord. `domain buy` führt diesen Schritt beim Default-Nameserverset automatisch aus.
+Der Befehl erzeugt eine INWX-MASTER-Zone mit `ns.inwx.de`, `ns2.inwx.de`, `ns3.inwx.eu` (andere
+mit `--ns`) sowie dem SOA-Basisrecord. `domain buy` führt diesen Schritt automatisch aus, sobald
+die Domain nur auf INWX-Nameserver zeigt.
 
 ## Einzelne Records
 

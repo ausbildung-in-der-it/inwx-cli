@@ -50,8 +50,8 @@ ganz ohne Punkt ist mehrdeutig und wird abgelehnt.
 
 `domain buy` registriert über `domain.create` und ist bewusst mehrfach abgesichert.
 
-Beim Default `ns.inwx.de,ns2.inwx.de` legt die CLI vor der Registrierung automatisch die
-INWX-MASTER-Zone an. Die Zone enthält dadurch rechtzeitig autoritative SOA-/NS-Records für die
+Zeigt die Domain nur auf INWX-Nameserver (Default `ns.inwx.de,ns2.inwx.de,ns3.inwx.eu`), legt
+die CLI vor der Registrierung automatisch die INWX-MASTER-Zone an. Die Zone enthält dadurch rechtzeitig autoritative SOA-/NS-Records für die
 Nameserverprüfung der Registry.
 
 ```bash
@@ -90,7 +90,7 @@ inwx domain buy meine-idee.de --registrant 12345 --yes-live --yes --confirm mein
 Bestehende Nameserver lassen sich separat aktualisieren:
 
 ```bash
-inwx domain ns example.de --ns ns.inwx.de,ns2.inwx.de
+inwx domain ns example.de --ns ns.inwx.de,ns2.inwx.de,ns3.inwx.eu
 ```
 
 ### Secure-only-TLDs und Zusatzdaten
